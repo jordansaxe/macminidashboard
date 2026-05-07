@@ -1,0 +1,7 @@
+node_modules/
+data/td-rates-cache.json
+dashboard.log
+dashboard.error.log
+.env
+.superpowers/
+.worktrees/

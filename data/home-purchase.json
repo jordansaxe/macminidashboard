@@ -1,0 +1,105 @@
+{
+  "activeScenarioId": "scenario-1777816305317-f98035b7fed958",
+  "scenarios": [
+    {
+      "id": "scenario-1",
+      "name": "1.2M",
+      "inputs": {
+        "depositPct": 5,
+        "personalContribution": 0,
+        "parentsContribution": 150000,
+        "salePrice": 570000,
+        "mortgagePayout": 270690.06,
+        "mortgagePenalties": 0,
+        "legalFeesSale": 1200,
+        "reCommissionPct": 5,
+        "purchasePrice": 1200000,
+        "downPaymentPct": 20,
+        "amortizationYears": 30,
+        "propertyTaxAnnual": 6130,
+        "maintenancePct": 1,
+        "utilitiesMonthly": 250,
+        "insuranceMonthly": 100,
+        "legalFeesPurchase": 2000,
+        "appraisalFee": 400,
+        "adjustments": 1000,
+        "ftbStatus": "co"
+      }
+    },
+    {
+      "id": "scenario-1777811650525-20c0ebc53b037",
+      "name": "1.4M",
+      "inputs": {
+        "depositPct": 5,
+        "personalContribution": 0,
+        "parentsContribution": 175000,
+        "salePrice": 570000,
+        "mortgagePayout": 270690.06,
+        "mortgagePenalties": 0,
+        "legalFeesSale": 1200,
+        "reCommissionPct": 5,
+        "purchasePrice": 1400000,
+        "downPaymentPct": 20,
+        "amortizationYears": 30,
+        "propertyTaxAnnual": 6130,
+        "maintenancePct": 1,
+        "utilitiesMonthly": 250,
+        "insuranceMonthly": 100,
+        "legalFeesPurchase": 2000,
+        "appraisalFee": 400,
+        "adjustments": 1000,
+        "ftbStatus": "co"
+      }
+    },
+    {
+      "id": "scenario-1777816265500-0c64198662f26",
+      "name": "1.3M",
+      "inputs": {
+        "depositPct": 5,
+        "personalContribution": 0,
+        "parentsContribution": 150000,
+        "salePrice": 570000,
+        "mortgagePayout": 270690.06,
+        "mortgagePenalties": 0,
+        "legalFeesSale": 1200,
+        "reCommissionPct": 5,
+        "purchasePrice": 1300000,
+        "downPaymentPct": 20,
+        "amortizationYears": 30,
+        "propertyTaxAnnual": 6130,
+        "maintenancePct": 1,
+        "utilitiesMonthly": 250,
+        "insuranceMonthly": 100,
+        "legalFeesPurchase": 2000,
+        "appraisalFee": 400,
+        "adjustments": 1000,
+        "ftbStatus": "co"
+      }
+    },
+    {
+      "id": "scenario-1777816305317-f98035b7fed958",
+      "name": "1.25M",
+      "inputs": {
+        "depositPct": 5,
+        "personalContribution": 0,
+        "parentsContribution": 0,
+        "salePrice": 550000,
+        "mortgagePayout": 270690.06,
+        "mortgagePenalties": 0,
+        "legalFeesSale": 1200,
+        "reCommissionPct": 5,
+        "purchasePrice": 900000,
+        "downPaymentPct": 20,
+        "amortizationYears": 30,
+        "propertyTaxAnnual": 6000,
+        "maintenancePct": 1,
+        "utilitiesMonthly": 250,
+        "insuranceMonthly": 100,
+        "legalFeesPurchase": 2000,
+        "appraisalFee": 400,
+        "adjustments": 1000,
+        "ftbStatus": "co"
+      }
+    }
+  ]
+}
