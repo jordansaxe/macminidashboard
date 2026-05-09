@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calculate, minimumLegalDownPayment } = require('../public/home-purchase/math');
+const { calculate, minimumLegalDownPayment, compRange, solveSalePrice } = require('../public/home-purchase/math');
 
 const rates = {
   '3yr_fixed': 4.74,
@@ -119,4 +119,50 @@ test('30-year insured mortgage applies 0.20% surcharge', () => {
 
   assert.ok(insured25.cmhcRate > 0);
   closeTo(insured30.cmhcRate - insured25.cmhcRate, 0.002, 0.000001);
+});
+
+// ── compRange ─────────────────────────────────────────────────────────────────
+
+test('compRange returns null for empty or all-zero comps', () => {
+  assert.equal(compRange([]), null);
+  assert.equal(compRange([0, 0]), null);
+});
+
+test('compRange returns correct low, mid, high for valid comps', () => {
+  const r = compRange([698000, 735000, 762000]);
+  assert.equal(r.low, 698000);
+  assert.equal(r.high, 762000);
+  closeTo(r.mid, (698000 + 735000 + 762000) / 3, 1);
+});
+
+test('compRange ignores zero/falsy entries', () => {
+  const r = compRange([698000, 0, 762000]);
+  assert.equal(r.low, 698000);
+  assert.equal(r.high, 762000);
+  closeTo(r.mid, (698000 + 762000) / 2, 1);
+});
+
+// ── solveSalePrice ────────────────────────────────────────────────────────────
+
+test('solveSalePrice finds the sale price that yields cashBalance = 0 (breakeven)', () => {
+  const inp = scenario({ personalContribution: 50000 });
+  const breakeven = solveSalePrice(inp, rates, 0);
+  // Verify: calculate with that sale price gives cashBalance ≈ 0
+  const result = calculate({ ...inp, salePrice: breakeven }, rates);
+  closeTo(result.cashBalance, 0, 2);
+});
+
+test('solveSalePrice finds the sale price that yields cashBalance = targetReserve', () => {
+  const inp = scenario({ personalContribution: 50000 });
+  const target = 25000;
+  const floor = solveSalePrice(inp, rates, target);
+  const result = calculate({ ...inp, salePrice: floor }, rates);
+  closeTo(result.cashBalance, target, 2);
+});
+
+test('solveSalePrice returns a higher price when targetBalance is higher', () => {
+  const inp = scenario({ personalContribution: 50000 });
+  const breakeven = solveSalePrice(inp, rates, 0);
+  const comfortable = solveSalePrice(inp, rates, 25000);
+  assert.ok(comfortable > breakeven);
 });

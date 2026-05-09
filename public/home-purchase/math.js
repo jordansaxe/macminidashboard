@@ -184,6 +184,28 @@
     };
   }
 
+  function compRange(comps) {
+    if (!comps || comps.length === 0) return null;
+    const valid = comps.filter(c => c > 0);
+    if (valid.length === 0) return null;
+    return {
+      low: Math.min(...valid),
+      high: Math.max(...valid),
+      mid: valid.reduce((a, b) => a + b, 0) / valid.length,
+    };
+  }
+
+  function solveSalePrice(inp, rates, targetBalance) {
+    let lo = 0, hi = 3000000;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      const result = calculate({ ...inp, salePrice: mid }, rates);
+      if (result.cashBalance < targetBalance) lo = mid;
+      else hi = mid;
+    }
+    return Math.round((lo + hi) / 2);
+  }
+
   return {
     calculate,
     calcLTT,
@@ -191,5 +213,7 @@
     cmhcPremiumRate,
     minimumLegalDownPayment,
     monthlyPayment,
+    compRange,
+    solveSalePrice,
   };
 });
