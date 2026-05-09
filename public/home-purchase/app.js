@@ -161,11 +161,17 @@ function renderCondoValuation(inp, rates) {
   if (rangeSection) rangeSection.style.display = range ? '' : 'none';
   if (impactSection) impactSection.style.display = range ? '' : 'none';
 
-  // Floor lines — always compute regardless of comps
-  const breakevenPrice = solveSalePrice(inp, rates, 0);
-  const comfortablePrice = targetReserve > 0 ? solveSalePrice(inp, rates, targetReserve) : null;
-  set('cv-breakeven', fmt(breakevenPrice));
-  set('cv-comfortable', comfortablePrice != null ? fmt(comfortablePrice) : '—');
+  // Floor lines — only compute when rates are loaded
+  const hasRates = rates && Object.keys(rates).some(k => rates[k]);
+  if (hasRates) {
+    const breakevenPrice = solveSalePrice(inp, rates, 0);
+    const comfortablePrice = targetReserve > 0 ? solveSalePrice(inp, rates, targetReserve) : null;
+    set('cv-breakeven', fmt(breakevenPrice));
+    set('cv-comfortable', comfortablePrice != null ? fmt(comfortablePrice) : '—');
+  } else {
+    set('cv-breakeven', '—');
+    set('cv-comfortable', '—');
+  }
 
   if (!range) return;
 
@@ -535,6 +541,7 @@ async function init() {
   }
 
   // Wire comp inputs
+  // inputs is kept current by the standard field handlers; only comps need re-reading here
   const compHandler = () => {
     readCondoComps();
     render(inputs, rates);
@@ -549,24 +556,27 @@ async function init() {
   }
 
   // Add / remove comp buttons (uses module-level visibleComps)
-  $('addComp').addEventListener('click', () => {
+  const addCompBtn = $('addComp');
+  if (addCompBtn) addCompBtn.addEventListener('click', () => {
     if (visibleComps >= 5) return;
     $(`condoComp${visibleComps}`).style.display = '';
     visibleComps++;
-    $('removeComp').style.display = '';
-    if (visibleComps >= 5) $('addComp').style.display = 'none';
+    const removeCompBtn = $('removeComp');
+    if (removeCompBtn) removeCompBtn.style.display = '';
+    if (visibleComps >= 5) addCompBtn.style.display = 'none';
     readCondoComps();
     render(inputs, rates);
     scheduleSave();
   });
-  $('removeComp').addEventListener('click', () => {
+  const removeCompBtn = $('removeComp');
+  if (removeCompBtn) removeCompBtn.addEventListener('click', () => {
     if (visibleComps <= 3) return;
     visibleComps--;
     const el = $(`condoComp${visibleComps}`);
     el.value = '';
     el.style.display = 'none';
-    $('addComp').style.display = '';
-    if (visibleComps <= 3) $('removeComp').style.display = 'none';
+    if (addCompBtn) addCompBtn.style.display = '';
+    if (visibleComps <= 3) removeCompBtn.style.display = 'none';
     readCondoComps();
     render(inputs, rates);
     scheduleSave();
