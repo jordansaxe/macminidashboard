@@ -345,7 +345,7 @@ function loadIntoDOM(data) {
   for (let i = 0; i < 5; i++) {
     const el = $(`condoComp${i}`);
     if (!el) continue;
-    el.value = comps[i] ? formatMoneyInputValue(comps[i]) : '';
+    el.value = comps[i] != null ? formatMoneyInputValue(comps[i]) : '';
     el.style.display = i < visibleComps ? '' : 'none';
   }
   // Sync add/remove button state
@@ -353,6 +353,7 @@ function loadIntoDOM(data) {
   const removeBtn = $('removeComp');
   if (addBtn) addBtn.style.display = visibleComps >= 5 ? 'none' : '';
   if (removeBtn) removeBtn.style.display = visibleComps > 3 ? '' : 'none';
+  readCondoComps();
 }
 
 function normalizeInputs(data = {}) {
