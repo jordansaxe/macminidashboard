@@ -186,7 +186,7 @@
 
   function compRange(comps) {
     if (!comps || comps.length === 0) return null;
-    const valid = comps.filter(c => c > 0);
+    const valid = comps.filter(c => typeof c === 'number' && c > 0);
     if (valid.length === 0) return null;
     return {
       low: Math.min(...valid),
@@ -195,8 +195,9 @@
     };
   }
 
+  // Binary search assumes cashBalance increases monotonically with salePrice.
   function solveSalePrice(inp, rates, targetBalance) {
-    let lo = 0, hi = 3000000;
+    let lo = 0, hi = 3_000_000; // covers realistic Toronto resale prices
     for (let i = 0; i < 60; i++) {
       const mid = (lo + hi) / 2;
       const result = calculate({ ...inp, salePrice: mid }, rates);
