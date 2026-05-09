@@ -383,6 +383,82 @@
           </div>
         </div>
 
+        <!-- Condo Valuation -->
+        <div class="card" id="condoValuationCard">
+          <div class="card-title">Condo Valuation</div>
+
+          <!-- Comp inputs -->
+          <div class="field-group" style="margin-bottom:12px">
+            <label class="field-label">Recent comparable sales</label>
+            <div id="condoCompsList" style="display:flex;flex-direction:column;gap:6px">
+              <input class="field-input money-input" id="condoComp0" type="text" inputmode="decimal" autocomplete="off" placeholder="$0">
+              <input class="field-input money-input" id="condoComp1" type="text" inputmode="decimal" autocomplete="off" placeholder="$0">
+              <input class="field-input money-input" id="condoComp2" type="text" inputmode="decimal" autocomplete="off" placeholder="$0">
+              <input class="field-input money-input" id="condoComp3" type="text" inputmode="decimal" autocomplete="off" placeholder="$0" style="display:none">
+              <input class="field-input money-input" id="condoComp4" type="text" inputmode="decimal" autocomplete="off" placeholder="$0" style="display:none">
+            </div>
+            <div style="margin-top:4px;display:flex;gap:10px">
+              <button id="addComp" class="link-btn" type="button">+ add comp</button>
+              <button id="removeComp" class="link-btn" type="button" style="display:none">− remove</button>
+            </div>
+          </div>
+
+          <!-- Comp range -->
+          <div id="cv-range-section" style="display:none;margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px;color:var(--text-muted)">
+              <span>LOW</span><span>MID</span><span>HIGH</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-weight:600;font-size:13px;margin-bottom:8px">
+              <span id="cv-comp-low">—</span>
+              <span id="cv-comp-mid" style="color:var(--accent)">—</span>
+              <span id="cv-comp-high">—</span>
+            </div>
+            <div style="position:relative;height:6px;background:var(--border);border-radius:3px;margin-bottom:6px">
+              <div id="cv-range-bar" style="position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(to right,var(--border),var(--accent),var(--border));border-radius:3px;opacity:0.5"></div>
+              <div id="cv-asking-marker" style="position:absolute;top:-4px;width:3px;height:14px;background:var(--text);border-radius:2px;left:50%;transform:translateX(-50%)"></div>
+            </div>
+            <div id="cv-asking-label" style="font-size:11px;color:var(--text-muted);text-align:center">—</div>
+          </div>
+
+          <!-- Floor lines -->
+          <div class="field-group" style="margin-bottom:10px">
+            <label class="field-label">Price floors</label>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:5px;border-left:3px solid var(--surplus-pos,#4ade80);background:rgba(74,222,128,0.06)">
+                <span style="color:var(--text-muted)">Hard breakeven</span>
+                <span id="cv-breakeven" style="font-weight:600;color:var(--surplus-pos,#4ade80)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:5px;border-left:3px solid #86efac;background:rgba(134,239,172,0.04)">
+                <span style="color:var(--text-muted)">Comfortable min</span>
+                <span id="cv-comfortable" style="font-weight:600;color:#86efac">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px">
+                <label for="targetReserve" style="font-size:11px;color:var(--text-muted)">Target reserve</label>
+                <input class="field-input money-input" id="targetReserve" type="text" inputmode="decimal" autocomplete="off" style="width:100px;padding:3px 8px;font-size:12px;text-align:right">
+              </div>
+            </div>
+          </div>
+
+          <!-- Impact table -->
+          <div id="cv-impact-section" style="display:none">
+            <div class="field-label" style="margin-bottom:6px">Reserve at each comp price</div>
+            <div style="display:flex;flex-direction:column;gap:4px;font-size:12px">
+              <div style="display:flex;justify-content:space-between;padding:5px 8px;background:var(--bg-alt);border-radius:4px">
+                <span id="cv-impact-low-label" style="color:var(--text-muted)">Low —</span>
+                <span id="cv-impact-low">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:5px 8px;background:var(--bg-alt);border-radius:4px">
+                <span id="cv-impact-mid-label" style="color:var(--text-muted)">Mid —</span>
+                <span id="cv-impact-mid">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:5px 8px;background:var(--bg-alt);border-radius:4px">
+                <span id="cv-impact-high-label" style="color:var(--text-muted)">High —</span>
+                <span id="cv-impact-high">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Sources and Uses -->
         <div class="card cash-card">
           <div class="card-title">Sources &amp; Uses</div>
