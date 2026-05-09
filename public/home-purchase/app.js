@@ -25,7 +25,7 @@ function formatMoneyInputValue(value) {
   });
 }
 
-const { calculate } = window.DashboardMortgageMath;
+const { calculate, compRange, solveSalePrice } = window.DashboardMortgageMath;
 
 // ── DOM helpers ───────────────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
@@ -103,6 +103,7 @@ function render(inp, rates) {
   }
 
   renderPrintSummary(inp, r);
+  renderCondoValuation(inp, rates);
 }
 
 function renderPrintSummary(inp, result) {
@@ -134,6 +135,86 @@ function renderPrintSummary(inp, result) {
   for (const [key, ids] of Object.entries(map)) {
     set(ids.total, fmt(result.byRate[key].total));
     set(ids.rate, rates[key] ? `${fmtPct(rates[key])} rate` : 'Rate unavailable');
+  }
+}
+
+// ── Condo Valuation ───────────────────────────────────────────────────────────
+function readCondoComps() {
+  const comps = [];
+  for (let i = 0; i < 5; i++) {
+    const el = $(`condoComp${i}`);
+    if (!el || el.style.display === 'none') continue;
+    const val = parseMoney(el.value);
+    if (val > 0) comps.push(val);
+  }
+  inputs.condoComps = comps;
+}
+
+function renderCondoValuation(inp, rates) {
+  const comps = inp.condoComps || [];
+  const range = compRange(comps);
+  const targetReserve = inp.targetReserve || 0;
+
+  // Show/hide range and impact sections
+  const rangeSection = $('cv-range-section');
+  const impactSection = $('cv-impact-section');
+  if (rangeSection) rangeSection.style.display = range ? '' : 'none';
+  if (impactSection) impactSection.style.display = range ? '' : 'none';
+
+  // Floor lines — always compute regardless of comps
+  const breakevenPrice = solveSalePrice(inp, rates, 0);
+  const comfortablePrice = targetReserve > 0 ? solveSalePrice(inp, rates, targetReserve) : null;
+  set('cv-breakeven', fmt(breakevenPrice));
+  set('cv-comfortable', comfortablePrice != null ? fmt(comfortablePrice) : '—');
+
+  if (!range) return;
+
+  // Range display
+  set('cv-comp-low', fmt(range.low));
+  set('cv-comp-mid', fmt(range.mid));
+  set('cv-comp-high', fmt(range.high));
+
+  // Asking price marker position on bar (clamped 0–100%)
+  const span = range.high - range.low;
+  const askingPrice = inp.salePrice || 0;
+  const markerPct = span > 0 ? Math.min(100, Math.max(0, ((askingPrice - range.low) / span) * 100)) : 50;
+  const marker = $('cv-asking-marker');
+  if (marker) marker.style.left = markerPct + '%';
+
+  // Asking price label
+  const askingLabel = $('cv-asking-label');
+  if (askingLabel) {
+    if (askingPrice <= 0) {
+      askingLabel.textContent = 'Set a sale price in Current Condo inputs';
+    } else if (askingPrice >= range.mid) {
+      askingLabel.textContent = `Your asking price ${fmt(askingPrice)} — at or above midpoint ✓`;
+    } else if (askingPrice >= range.low) {
+      askingLabel.textContent = `Your asking price ${fmt(askingPrice)} — below midpoint`;
+    } else {
+      askingLabel.textContent = `Your asking price ${fmt(askingPrice)} — below comp range`;
+    }
+  }
+
+  // Impact table — reserve at each comp price
+  const compPrices = { low: range.low, mid: range.mid, high: range.high };
+  for (const [key, price] of Object.entries(compPrices)) {
+    const result = calculate({ ...inp, salePrice: price }, rates);
+    const balance = result.cashBalance;
+    const el = $(`cv-impact-${key}`);
+    const labelEl = $(`cv-impact-${key}-label`);
+    if (labelEl) labelEl.textContent = `${key.charAt(0).toUpperCase() + key.slice(1)} ${fmt(price)}`;
+    if (el) {
+      if (balance >= (targetReserve || 0)) {
+        el.textContent = fmt(balance) + ' ✓';
+        el.style.color = 'var(--surplus-pos, #4ade80)';
+      } else if (balance >= 0) {
+        el.textContent = fmt(balance);
+        el.style.color = '#facc15';
+      } else {
+        el.textContent = fmt(balance);
+        el.style.color = 'var(--surplus-neg, #f87171)';
+      }
+    }
   }
 }
 
@@ -179,18 +260,21 @@ const FIELDS = [
   'legalFeesPurchase','appraisalFee','adjustments',
   'utilitiesMonthly','insuranceMonthly','legalFeesSale',
   'amortizationYears','reCommissionPct','ftbStatus',
+  'targetReserve',
 ];
 const MONEY_FIELDS = new Set([
   'purchasePrice','personalContribution','parentsContribution','propertyTaxAnnual',
   'salePrice','mortgagePayout','mortgagePenalties',
   'legalFeesPurchase','appraisalFee','adjustments',
   'utilitiesMonthly','insuranceMonthly','legalFeesSale',
+  'targetReserve',
 ]);
 
 let inputs = {};
 let rates  = {};
 let saveTimer = null;
 let scenarioData = { activeScenarioId: 'scenario-1', scenarios: [] };
+let visibleComps = 3;
 
 function readInputs() {
   for (const id of FIELDS) {
@@ -314,6 +398,7 @@ function loadScenario(scenarioId) {
   const current = activeScenario();
   if (current && current.id !== scenarioId) {
     readInputs();
+    readCondoComps();
     current.inputs = { ...inputs };
   }
   clearTimeout(saveTimer);
@@ -391,6 +476,7 @@ async function init() {
 
   $('saveScenario').addEventListener('click', async () => {
     readInputs();
+    readCondoComps();
     const scenario = activeScenario();
     if (!scenario) return;
     scenario.name = $('scenarioName').value.trim() || scenario.name || 'Untitled Scenario';
@@ -401,6 +487,7 @@ async function init() {
 
   $('copyScenario').addEventListener('click', async () => {
     readInputs();
+    readCondoComps();
     const current = activeScenario();
     const copy = {
       id: makeScenarioId(),
@@ -425,6 +512,7 @@ async function init() {
 
   $('printScenario').addEventListener('click', () => {
     readInputs();
+    readCondoComps();
     render(inputs, rates);
     window.print();
   });
@@ -435,17 +523,54 @@ async function init() {
     if (!el) continue;
     const handler = () => {
       readInputs();
+      readCondoComps();
       render(inputs, rates);
       scheduleSave();
     };
     el.addEventListener('input', handler);
     el.addEventListener('change', handler);
     if (MONEY_FIELDS.has(id)) {
-      el.addEventListener('blur', () => {
-        formatMoneyField(id);
-      });
+      el.addEventListener('blur', () => { formatMoneyField(id); });
     }
   }
+
+  // Wire comp inputs
+  const compHandler = () => {
+    readCondoComps();
+    render(inputs, rates);
+    scheduleSave();
+  };
+  for (let i = 0; i < 5; i++) {
+    const el = $(`condoComp${i}`);
+    if (!el) continue;
+    el.addEventListener('input', compHandler);
+    el.addEventListener('change', compHandler);
+    el.addEventListener('blur', () => { el.value = formatMoneyInputValue(el.value); });
+  }
+
+  // Add / remove comp buttons (uses module-level visibleComps)
+  $('addComp').addEventListener('click', () => {
+    if (visibleComps >= 5) return;
+    $(`condoComp${visibleComps}`).style.display = '';
+    visibleComps++;
+    $('removeComp').style.display = '';
+    if (visibleComps >= 5) $('addComp').style.display = 'none';
+    readCondoComps();
+    render(inputs, rates);
+    scheduleSave();
+  });
+  $('removeComp').addEventListener('click', () => {
+    if (visibleComps <= 3) return;
+    visibleComps--;
+    const el = $(`condoComp${visibleComps}`);
+    el.value = '';
+    el.style.display = 'none';
+    $('addComp').style.display = '';
+    if (visibleComps <= 3) $('removeComp').style.display = 'none';
+    readCondoComps();
+    render(inputs, rates);
+    scheduleSave();
+  });
 
   // Refresh rates button
   $('refresh-rates').addEventListener('click', async () => {
