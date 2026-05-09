@@ -338,6 +338,21 @@ function loadIntoDOM(data) {
     el.value = MONEY_FIELDS.has(k) ? formatMoneyInputValue(v) : v;
   }
   inputs = { ...normalized };
+
+  // Load condoComps — also updates module-level visibleComps
+  const comps = data.condoComps || [];
+  visibleComps = Math.max(3, Math.min(5, comps.length));
+  for (let i = 0; i < 5; i++) {
+    const el = $(`condoComp${i}`);
+    if (!el) continue;
+    el.value = comps[i] ? formatMoneyInputValue(comps[i]) : '';
+    el.style.display = i < visibleComps ? '' : 'none';
+  }
+  // Sync add/remove button state
+  const addBtn = $('addComp');
+  const removeBtn = $('removeComp');
+  if (addBtn) addBtn.style.display = visibleComps >= 5 ? 'none' : '';
+  if (removeBtn) removeBtn.style.display = visibleComps > 3 ? '' : 'none';
 }
 
 function normalizeInputs(data = {}) {
@@ -345,6 +360,8 @@ function normalizeInputs(data = {}) {
     depositPct: 5,
     personalContribution: 0,
     parentsContribution: data.parentsContribution ?? data.parentsGift ?? 0,
+    condoComps: [],
+    targetReserve: 25000,
     ...data,
   };
   if (normalized.parentsContribution == null) {
