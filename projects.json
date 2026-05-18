@@ -4,5 +4,17 @@
     "description": "Mortgage calculator with live TD rates",
     "url": "http://100.126.165.53:3000/home-purchase",
     "tags": ["finance"]
+  },
+  {
+    "name": "Reading Digest",
+    "description": "Daily AI-summarized digest of RSS feeds and Raindrop saves",
+    "url": "http://100.126.165.53:3000/reading-digest",
+    "tags": ["reading"]
+  },
+  {
+    "name": "WHOOP Coach",
+    "description": "Persistent AI coaching chat with WHOOP recovery, sleep, and workout data",
+    "url": "https://whoop.jordansaxe.com",
+    "tags": ["fitness", "ai"]
   }
 ]

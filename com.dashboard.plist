@@ -6,7 +6,7 @@
   <string>com.dashboard</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/jordansaxe/.local/bin/node</string>
     <string>/Users/jordansaxe/Documents/Projects/dashboard/server.js</string>
   </array>
   <key>WorkingDirectory</key>
